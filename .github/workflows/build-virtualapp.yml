@@ -20,9 +20,14 @@ jobs:
           java-version: '17'
       - name: Clone VirtualApp
         run: git clone --depth 1 https://github.com/f0restw0w/VirtualApp_16.git va
-      - name: Point at the runner NDK
+      - name: Install NDK 21.4.7075529
         run: |
-          echo "ndk.dir=${ANDROID_NDK_LATEST_HOME}" > va/local.properties
+          SDKMANAGER="$(ls -d ${ANDROID_SDK_ROOT}/cmdline-tools/*/bin/sdkmanager | head -n 1)"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "ndk;21.4.7075529"
+      - name: Point the build at that NDK
+        run: |
+          echo "ndk.dir=${ANDROID_SDK_ROOT}/ndk/21.4.7075529" > va/local.properties
           echo "sdk.dir=${ANDROID_SDK_ROOT}" >> va/local.properties
           cat va/local.properties
       - name: Build container APK
