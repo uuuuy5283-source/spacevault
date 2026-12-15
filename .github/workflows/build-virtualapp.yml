@@ -1,0 +1,38 @@
+name: build-virtualapp
+
+on:
+  push:
+    paths:
+      - '.github/workflows/build-virtualapp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Clone VirtualApp
+        run: git clone --depth 1 https://github.com/f0restw0w/VirtualApp_16.git va
+      - name: Point at the runner NDK
+        run: |
+          echo "ndk.dir=${ANDROID_NDK_LATEST_HOME}" > va/local.properties
+          echo "sdk.dir=${ANDROID_SDK_ROOT}" >> va/local.properties
+          cat va/local.properties
+      - name: Build container APK
+        working-directory: va
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Upload APKs to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: virtualapp-${{ github.run_number }}
+          name: VirtualApp container build ${{ github.run_number }}
+          files: va/app/build/outputs/apk/debug/*.apk
